@@ -1,5 +1,6 @@
 import styles from './signup.module.css';
 import classNames from 'classnames';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function SignUp() {
@@ -11,7 +12,12 @@ export default function SignUp() {
                         <form className={styles.modal__form}>
                             <Link href="/music/main">
                                 <div className={styles.modal__logo}>
-                                    <img src="/img/logo_modal.png" alt="logo" />
+                                    <Image
+                                        src="/img/logo_modal.png"
+                                        alt="logo"
+                                        width={140}
+                                        height={21}
+                                    />
                                 </div>
                             </Link>
                             <input
