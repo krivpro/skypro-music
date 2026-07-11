@@ -1,20 +1,18 @@
 import Link from 'next/link';
+import { Track as TrackType } from '@/types/Track.types';
+import { formatTime } from '@/utils/formatTime';
 import styles from './Track.module.css';
 
-type TrackProps = {
-  title: string;
-  titleSpan?: string;
-  author: string;
-  album: string;
-  time: string;
-};
+type TrackProps = Pick<
+  TrackType,
+  '_id' | 'name' | 'author' | 'album' | 'duration_in_seconds'
+>;
 
 export default function Track({
-  title,
-  titleSpan,
+  name,
   author,
   album,
-  time,
+  duration_in_seconds,
 }: TrackProps) {
   return (
     <div className={styles.playlistItem}>
@@ -27,12 +25,8 @@ export default function Track({
           </div>
           <div>
             <Link className={styles.trackTitleLink} href="#">
-              {title}
-              {titleSpan ? (
-                <span className={styles.trackTitleSpan}>{titleSpan}</span>
-              ) : (
-                <span className={styles.trackTitleSpan} />
-              )}
+              {name}
+              <span className={styles.trackTitleSpan} />
             </Link>
           </div>
         </div>
@@ -50,7 +44,9 @@ export default function Track({
           <svg className={styles.trackTimeSvg}>
             <use xlinkHref="/img/icon/sprite.svg#icon-like" />
           </svg>
-          <span className={styles.trackTimeText}>{time}</span>
+          <span className={styles.trackTimeText}>
+            {formatTime(duration_in_seconds)}
+          </span>
         </div>
       </div>
     </div>

@@ -54,8 +54,86 @@
 .centerblockFilter {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 51px;
+}
+
+.filterButtons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filterWrapper {
+  position: relative;
+}
+
+.filterButton {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  border: 1px solid #ffffff;
+  border-radius: 60px;
+  padding: 6px 20px;
+}
+
+.filterButton.active {
+  border-color: #ad61ff;
+  color: #ad61ff;
+}
+
+.active {
+  border-color: #ad61ff;
+  color: #ad61ff;
+}
+
+.filterDropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 10;
+  background: #313131;
+  border-radius: 12px;
+  padding: 34px;
+}
+
+.filterList {
+  color: white;
+  display: flex;
+  gap: 28px;
+  height: max-content;
+  max-height: 237px;
+  overflow-y: auto;
+  flex-direction: column;
+  width: max-content;
+  max-width: 248px;
+}
+
+.filterList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.filterList::-webkit-scrollbar-track {
+  background-color: rgba(75, 73, 73, 1);
+}
+
+.filterList::-webkit-scrollbar-thumb {
+  background-color: white;
+}
+
+.filterItem {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.filterItem:hover {
+  color: #b672ff;
+  text-decoration: underline;
 }
 
 .centerblockContent {
@@ -69,20 +147,7 @@
   font-size: 16px;
   line-height: 24px;
   margin-right: 15px;
-}
-
-.filterButton {
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 24px;
-  border: 1px solid #ffffff;
-  border-radius: 60px;
-  padding: 6px 20px;
-}
-
-.filterButton:not(:last-child) {
-  margin-right: 10px;
+  padding-top: 6px;
 }
 
 .contentTitle {

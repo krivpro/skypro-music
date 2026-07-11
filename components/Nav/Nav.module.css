@@ -12,6 +12,15 @@
   margin-bottom: 20px;
 }
 
+.navMenu {
+  display: block;
+  visibility: visible;
+}
+
+.navMenuHidden {
+  display: none;
+}
+
 .navBurger {
   width: 20px;
   height: 36px;
@@ -19,11 +28,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-}
-
-.navMenu {
-  display: block;
-  visibility: visible;
+  cursor: pointer;
 }
 
 .logoImage {
@@ -39,11 +44,13 @@
 
 .menuList {
   padding: 18px 0 10px 0;
+  list-style: none;
 }
 
 .menuItem {
   padding: 5px 0;
   margin-bottom: 16px;
+  list-style: none;
 }
 
 .menuLink {

@@ -1,43 +1,59 @@
-import cn from 'classnames';
+'use client';
+
+import classNames from 'classnames';
+import { useMemo, useState } from 'react';
 import Track from '@/components/Track/Track';
+import { data } from '@/data';
 import styles from './Centerblock.module.css';
 
-const tracks = [
-  {
-    title: 'Guilt',
-    author: 'Nero',
-    album: 'Welcome Reality',
-    time: '4:44',
-  },
-  {
-    title: 'Elektro',
-    author: 'Dynoro, Outwork, Mr. Gee',
-    album: 'Elektro',
-    time: '2:22',
-  },
-  {
-    title: "I'm Fire",
-    author: 'Ali Bakgor',
-    album: "I'm Fire",
-    time: '2:22',
-  },
-  {
-    title: 'Non Stop',
-    titleSpan: '(Remix)',
-    author: 'Стоункат, Psychopath',
-    album: 'Non Stop',
-    time: '4:12',
-  },
-  {
-    title: 'Run Run',
-    titleSpan: '(feat. AR/CO)',
-    author: 'Jaded, Will Clarke, AR/CO',
-    album: 'Run Run',
-    time: '2:54',
-  },
-];
+type FilterName = 'author' | 'year' | 'genre';
+
+const FILTER_LABELS: Record<FilterName, string> = {
+  author: 'исполнителю',
+  year: 'году выпуска',
+  genre: 'жанру',
+};
+
+const getUniqueAuthors = (tracks: typeof data): string[] => {
+  return [...new Set(tracks.map((track) => track.author))];
+};
+
+const getUniqueYears = (tracks: typeof data): number[] => {
+  const years = tracks.map((track) =>
+    new Date(track.release_date).getFullYear(),
+  );
+
+  return [...new Set(years)].sort((a, b) => a - b);
+};
+
+const getUniqueGenres = (tracks: typeof data): string[] => {
+  const genres = tracks.flatMap((track) => track.genre);
+
+  return [...new Set(genres)];
+};
 
 export default function Centerblock() {
+  const [activeFilter, setActiveFilter] = useState<FilterName | null>(null);
+
+  const uniqueAuthors = useMemo(() => getUniqueAuthors(data), []);
+  const uniqueYears = useMemo(() => getUniqueYears(data), []);
+  const uniqueGenres = useMemo(() => getUniqueGenres(data), []);
+
+  const handleFilterClick = (nameFilter: FilterName) => {
+    setActiveFilter((prev) => (prev === nameFilter ? null : nameFilter));
+  };
+
+  const getFilterItems = (nameFilter: FilterName): (string | number)[] => {
+    switch (nameFilter) {
+      case 'author':
+        return uniqueAuthors;
+      case 'year':
+        return uniqueYears;
+      case 'genre':
+        return uniqueGenres;
+    }
+  };
+
   return (
     <div className={styles.centerblock}>
       <div className={styles.centerblockSearch}>
@@ -54,26 +70,52 @@ export default function Centerblock() {
       <h2 className={styles.centerblockH2}>Треки</h2>
       <div className={styles.centerblockFilter}>
         <div className={styles.filterTitle}>Искать по:</div>
-        <div className={cn(styles.filterButton, 'btn-text')}>исполнителю</div>
-        <div className={cn(styles.filterButton, 'btn-text')}>году выпуска</div>
-        <div className={cn(styles.filterButton, 'btn-text')}>жанру</div>
+        <div className={styles.filterButtons}>
+          {(Object.keys(FILTER_LABELS) as FilterName[]).map((nameFilter) => (
+            <div key={nameFilter} className={styles.filterWrapper}>
+              <div
+                className={classNames(styles.filterButton, 'btn-text', {
+                  [styles.active]: activeFilter === nameFilter,
+                })}
+                onClick={() => handleFilterClick(nameFilter)}
+              >
+                {FILTER_LABELS[nameFilter]}
+              </div>
+              {activeFilter === nameFilter && (
+                <div className={styles.filterDropdown}>
+                  <div className={styles.filterList}>
+                    {getFilterItems(nameFilter).map((item) => (
+                      <div key={String(item)} className={styles.filterItem}>
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
       <div className={styles.centerblockContent}>
         <div className={styles.contentTitle}>
-          <div className={cn(styles.playlistTitleCol, styles.col01)}>Трек</div>
-          <div className={cn(styles.playlistTitleCol, styles.col02)}>
+          <div className={classNames(styles.playlistTitleCol, styles.col01)}>
+            Трек
+          </div>
+          <div className={classNames(styles.playlistTitleCol, styles.col02)}>
             Исполнитель
           </div>
-          <div className={cn(styles.playlistTitleCol, styles.col03)}>Альбом</div>
-          <div className={cn(styles.playlistTitleCol, styles.col04)}>
+          <div className={classNames(styles.playlistTitleCol, styles.col03)}>
+            Альбом
+          </div>
+          <div className={classNames(styles.playlistTitleCol, styles.col04)}>
             <svg className={styles.playlistTitleSvg}>
               <use xlinkHref="/img/icon/sprite.svg#icon-watch" />
             </svg>
           </div>
         </div>
         <div className={styles.contentPlaylist}>
-          {tracks.map((track) => (
-            <Track key={track.title} {...track} />
+          {data.map((track) => (
+            <Track key={track._id} {...track} />
           ))}
         </div>
       </div>
