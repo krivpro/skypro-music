@@ -3,7 +3,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: rgba(28, 28, 28, 0.5);
+  background: #1c1c1c;
 }
 
 .audio {
@@ -178,6 +178,18 @@
   line-height: 24px;
   color: #ffffff;
   white-space: nowrap;
+  display: block;
+  min-height: 24px;
+}
+
+.trackPlayAuthorLink:empty::before {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 12px;
+  margin-top: 6px;
+  background-color: #4e4e4e;
+  border-radius: 2px;
 }
 
 .trackPlayAlbum {
@@ -190,7 +202,19 @@
   font-weight: 400;
   font-size: 13px;
   line-height: 24px;
-  color: #ffffff;
+  color: #696969;
+  display: block;
+  min-height: 24px;
+}
+
+.trackPlayAlbumLink:empty::before {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 10px;
+  margin-top: 7px;
+  background-color: #4e4e4e;
+  border-radius: 2px;
 }
 
 .trackPlayLikeDis {
@@ -208,8 +232,6 @@
 .trackPlayLikeSvg {
   width: 14px;
   height: 12px;
-  fill: transparent;
-  stroke: #696969;
 }
 
 .trackPlayDislike {
@@ -223,7 +245,7 @@
   stroke: #696969;
 }
 
-.trackPlayLike:active .trackPlayLikeSvg,
+.trackPlayLike:active .trackPlayDislikeSvg,
 .trackPlayDislike:active .trackPlayDislikeSvg {
   fill: #696969;
   stroke: #ffffff;
@@ -263,6 +285,12 @@
   border-radius: 5px;
   outline: none;
   cursor: pointer;
+}
+
+.volumeProgressLine:focus,
+.volumeProgressLine:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .volumeProgressLine::-webkit-slider-runnable-track {

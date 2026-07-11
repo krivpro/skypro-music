@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import Image from 'next/image';
-import Link from 'next/link';
+import NavMenu from './NavMenu';
 import styles from './Nav.module.css';
 
 export default function Nav() {
@@ -20,7 +20,6 @@ export default function Nav() {
         type="checkbox"
         id="nav-toggle"
         className={styles.navToggle}
-        defaultChecked
       />
       <label
         htmlFor="nav-toggle"
@@ -31,23 +30,7 @@ export default function Nav() {
         <span className={styles.burgerLine} />
       </label>
       <div className={styles.navMenu}>
-        <ul className={styles.menuList}>
-          <li className={styles.menuItem}>
-            <Link href="/music/main" className={styles.menuLink}>
-              Главное
-            </Link>
-          </li>
-          <li className={styles.menuItem}>
-            <Link href="/music/main" className={styles.menuLink}>
-              Мой плейлист
-            </Link>
-          </li>
-          <li className={styles.menuItem}>
-            <Link href="/auth/signin" className={styles.menuLink}>
-              Войти
-            </Link>
-          </li>
-        </ul>
+        <NavMenu />
       </div>
     </nav>
   );

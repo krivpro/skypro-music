@@ -1,10 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector, useStore } from 'react-redux';
+import { authSliceReducer } from '@/store/features/authSlice';
 import { trackSliceReducer } from '@/store/features/trackSlice';
 
 export const makeStore = () => {
   return configureStore({
     reducer: combineReducers({
+      auth: authSliceReducer,
       tracks: trackSliceReducer,
     }),
   });

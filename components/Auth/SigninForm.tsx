@@ -5,13 +5,21 @@ import classNames from 'classnames';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AUTH_TOKEN_KEY } from '@/lib/constants';
+import {
+  AUTH_REFRESH_KEY,
+  AUTH_TOKEN_KEY,
+} from '@/lib/constants';
 import { loginUser } from '@/services/authApi';
+import { getFavoriteTracks } from '@/services/likesApi';
 import { ApiError } from '@/services/fetchApi';
+import { setTokens } from '@/store/features/authSlice';
+import { setFavoriteTracks } from '@/store/features/trackSlice';
+import { useAppDispatch } from '@/store/store';
 import styles from '@/app/auth/signin/signin.module.css';
 
 export default function SigninForm() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -22,7 +30,18 @@ export default function SigninForm() {
 
     try {
       const data = await loginUser({ email, password });
+
       localStorage.setItem(AUTH_TOKEN_KEY, data.access);
+      localStorage.setItem(AUTH_REFRESH_KEY, data.refresh);
+      dispatch(setTokens(data));
+
+      try {
+        const favorites = await getFavoriteTracks(data.access);
+        dispatch(setFavoriteTracks(favorites));
+      } catch {
+        dispatch(setFavoriteTracks([]));
+      }
+
       router.push('/music/main');
     } catch (err) {
       if (err instanceof ApiError) {

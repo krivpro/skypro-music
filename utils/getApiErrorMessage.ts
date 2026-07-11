@@ -4,12 +4,44 @@ const isApiErrorResponse = (data: unknown): data is ApiErrorResponse => {
   return typeof data === 'object' && data !== null;
 };
 
+const getNestedErrors = (data: ApiErrorResponse): string | null => {
+  const nestedData = data.data;
+
+  if (
+    typeof nestedData !== 'object' ||
+    nestedData === null ||
+    !('errors' in nestedData)
+  ) {
+    return null;
+  }
+
+  const errors = nestedData.errors;
+
+  if (typeof errors !== 'object' || errors === null) {
+    return null;
+  }
+
+  for (const value of Object.values(errors)) {
+    if (Array.isArray(value) && typeof value[0] === 'string') {
+      return value[0];
+    }
+  }
+
+  return null;
+};
+
 export const getApiErrorMessage = (data: unknown): string => {
   if (!isApiErrorResponse(data)) {
     return 'Произошла ошибка при выполнении запроса';
   }
 
-  const fields = ['message', 'email', 'password', 'detail'] as const;
+  const nestedError = getNestedErrors(data);
+
+  if (nestedError) {
+    return nestedError;
+  }
+
+  const fields = ['message', 'email', 'password', 'username', 'detail'] as const;
 
   for (const field of fields) {
     const value = data[field];

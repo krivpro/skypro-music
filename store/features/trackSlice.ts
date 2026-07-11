@@ -1,8 +1,10 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Track } from '@/types/Track.types';
+import { dedupeTracksById, isSameTrackId } from '@/utils/dedupeTracks';
 
 type TrackState = {
   playlist: Track[];
+  favoriteTracks: Track[];
   currentTrack: Track | null;
   currentTrackIndex: number;
   isPlaying: boolean;
@@ -81,6 +83,7 @@ const setTrackByIndex = (state: TrackState, index: number) => {
 
 const initialState: TrackState = {
   playlist: [],
+  favoriteTracks: [],
   currentTrack: null,
   currentTrackIndex: -1,
   isPlaying: false,
@@ -159,6 +162,47 @@ const trackSlice = createSlice({
     setDuration: (state, action: PayloadAction<number>) => {
       state.duration = action.payload;
     },
+    setFavoriteTracks: (state, action: PayloadAction<Track[]>) => {
+      state.favoriteTracks = dedupeTracksById(action.payload);
+    },
+    addLikedTrack: (state, action: PayloadAction<Track>) => {
+      const existingIndex = state.favoriteTracks.findIndex((track) =>
+        isSameTrackId(track._id, action.payload._id),
+      );
+
+      if (existingIndex === -1) {
+        state.favoriteTracks.push(action.payload);
+      } else {
+        state.favoriteTracks[existingIndex] = action.payload;
+      }
+
+      state.favoriteTracks = dedupeTracksById(state.favoriteTracks);
+
+      state.playlist = state.playlist.map((track) =>
+        isSameTrackId(track._id, action.payload._id)
+          ? action.payload
+          : track,
+      );
+
+      if (isSameTrackId(state.currentTrack?._id, action.payload._id)) {
+        state.currentTrack = action.payload;
+      }
+    },
+    removeLikedTrack: (state, action: PayloadAction<Track>) => {
+      state.favoriteTracks = state.favoriteTracks.filter(
+        (track) => !isSameTrackId(track._id, action.payload._id),
+      );
+
+      state.playlist = state.playlist.map((track) =>
+        isSameTrackId(track._id, action.payload._id)
+          ? action.payload
+          : track,
+      );
+
+      if (isSameTrackId(state.currentTrack?._id, action.payload._id)) {
+        state.currentTrack = action.payload;
+      }
+    },
   },
 });
 
@@ -174,6 +218,9 @@ export const {
   setVolume,
   setCurrentTime,
   setDuration,
+  setFavoriteTracks,
+  addLikedTrack,
+  removeLikedTrack,
 } = trackSlice.actions;
 
 export const trackSliceReducer = trackSlice.reducer;

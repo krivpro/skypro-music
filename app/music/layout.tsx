@@ -1,3 +1,4 @@
+import AuthInitializer from '@/components/AuthInitializer/AuthInitializer';
 import Bar from '@/components/Bar/Bar';
 import Nav from '@/components/Nav/Nav';
 import Sidebar from '@/components/Sidebar/Sidebar';
@@ -10,6 +11,7 @@ export default function MusicLayout({
 }>) {
   return (
     <div className={styles.wrapper}>
+      <AuthInitializer />
       <div className={styles.container}>
         <main className={styles.main}>
           <Nav />

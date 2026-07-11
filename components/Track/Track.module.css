@@ -91,7 +91,7 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
-  color: #ffffff;
+  color: #696969;
   text-align: left;
 }
 
@@ -110,14 +110,17 @@
 .trackTime {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+.trackLikeButton {
+  margin-right: 4px;
 }
 
 .trackTimeSvg {
   width: 14px;
   height: 12px;
   margin-right: 17px;
-  fill: transparent;
-  stroke: #696969;
 }
 
 .trackTimeText {

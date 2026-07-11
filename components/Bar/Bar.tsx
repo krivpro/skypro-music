@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import Link from 'next/link';
 import { ChangeEvent, useEffect, useRef } from 'react';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
+import LikeButton from '@/components/LikeButton/LikeButton';
 import {
   pauseTrackAudio,
   registerAudioElement,
@@ -223,7 +224,7 @@ export default function Bar() {
                 </div>
                 <div className={styles.trackPlayAuthor}>
                   <Link className={styles.trackPlayAuthorLink} href="#">
-                    {currentTrack?.name ?? 'Выберите трек'}
+                    {currentTrack?.name ?? ''}
                   </Link>
                 </div>
                 <div className={styles.trackPlayAlbum}>
@@ -234,11 +235,12 @@ export default function Bar() {
               </div>
 
               <div className={styles.trackPlayLikeDis}>
-                <div className={classNames(styles.trackPlayLike, 'btnIcon')}>
-                  <svg className={styles.trackPlayLikeSvg}>
-                    <use xlinkHref="/img/icon/sprite.svg#icon-like" />
-                  </svg>
-                </div>
+                <LikeButton
+                  track={currentTrack}
+                  className={styles.trackPlayLike}
+                  svgClassName={styles.trackPlayLikeSvg}
+                  showCount={false}
+                />
                 <div className={classNames(styles.trackPlayDislike, 'btnIcon')}>
                   <svg className={styles.trackPlayDislikeSvg}>
                     <use xlinkHref="/img/icon/sprite.svg#icon-dislike" />

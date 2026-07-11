@@ -23,6 +23,7 @@ export default function SignupForm() {
     try {
       await signupUser({
         email,
+        username: email,
         password,
         password_repeat: repeatPassword,
       });

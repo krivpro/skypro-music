@@ -2,6 +2,7 @@
 
 import classNames from 'classnames';
 import Link from 'next/link';
+import LikeButton from '@/components/LikeButton/LikeButton';
 import { Track as TrackType } from '@/types/Track.types';
 import { formatTime } from '@/utils/formatTime';
 import { useAppDispatch, useAppSelector } from '@/store/store';
@@ -41,26 +42,41 @@ export default function Track(track: TrackProps) {
             )}
           </div>
           <div>
-            <Link className={styles.trackTitleLink} href="#" onClick={(e) => e.preventDefault()}>
+            <Link
+              className={styles.trackTitleLink}
+              href="#"
+              onClick={(event) => event.preventDefault()}
+            >
               {track.name}
               <span className={styles.trackTitleSpan} />
             </Link>
           </div>
         </div>
         <div className={styles.trackAuthor}>
-          <Link className={styles.trackAuthorLink} href="#" onClick={(e) => e.preventDefault()}>
+          <Link
+            className={styles.trackAuthorLink}
+            href="#"
+            onClick={(event) => event.preventDefault()}
+          >
             {track.author}
           </Link>
         </div>
         <div className={styles.trackAlbum}>
-          <Link className={styles.trackAlbumLink} href="#" onClick={(e) => e.preventDefault()}>
+          <Link
+            className={styles.trackAlbumLink}
+            href="#"
+            onClick={(event) => event.preventDefault()}
+          >
             {track.album}
           </Link>
         </div>
         <div className={styles.trackTime}>
-          <svg className={styles.trackTimeSvg}>
-            <use xlinkHref="/img/icon/sprite.svg#icon-like" />
-          </svg>
+          <LikeButton
+            track={track}
+            className={styles.trackLikeButton}
+            svgClassName={styles.trackTimeSvg}
+            showCount={false}
+          />
           <span className={styles.trackTimeText}>
             {formatTime(track.duration_in_seconds)}
           </span>

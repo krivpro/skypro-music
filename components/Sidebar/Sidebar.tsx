@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import SidebarPersonal from './SidebarPersonal';
 import styles from './Sidebar.module.css';
 
 const playlists = [
@@ -23,14 +23,7 @@ const playlists = [
 export default function Sidebar() {
   return (
     <div className={styles.mainSidebar}>
-      <div className={styles.sidebarPersonal}>
-        <p className={styles.sidebarPersonalName}>Sergey.Ivanov</p>
-        <div className={styles.sidebarIcon}>
-          <svg>
-            <use xlinkHref="/img/icon/sprite.svg#logout" />
-          </svg>
-        </div>
-      </div>
+      <SidebarPersonal />
       <div className={styles.sidebarBlock}>
         <div className={styles.sidebarList}>
           {playlists.map((playlist) => (
@@ -39,12 +32,10 @@ export default function Sidebar() {
                 className={styles.sidebarLink}
                 href={`/music/playlist/${playlist.id}`}
               >
-                <Image
+                <img
                   className={styles.sidebarImg}
                   src={playlist.src}
                   alt={playlist.alt}
-                  width={250}
-                  height={150}
                 />
               </Link>
             </div>
