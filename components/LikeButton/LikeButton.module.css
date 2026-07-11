@@ -1,0 +1,75 @@
+.likeWrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.likeButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.likeButton:hover {
+  transform: scale(1.05);
+}
+
+.likeButtonActive {
+  animation: likePulse 0.35s ease;
+}
+
+.likeButtonLoading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.likeSvg {
+  width: 14px;
+  height: 12px;
+  fill: transparent;
+  stroke: #696969;
+  transition: stroke 0.2s ease, fill 0.2s ease;
+}
+
+.likeSvgActive {
+  fill: #b672ff;
+  stroke: #b672ff;
+}
+
+.likeButtonActive .likeSvg {
+  fill: #b672ff;
+  stroke: #b672ff;
+}
+
+.likeCount {
+  font-size: 14px;
+  line-height: 24px;
+  color: #696969;
+  min-width: 16px;
+}
+
+.likeError {
+  font-size: 12px;
+  line-height: 16px;
+  color: #ff6b6b;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+@keyframes likePulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
