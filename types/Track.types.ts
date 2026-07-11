@@ -1,3 +1,8 @@
+export type TrackLogo = {
+  type: string;
+  data: number[];
+};
+
 export type Track = {
   _id: number;
   name: string;
@@ -6,7 +11,7 @@ export type Track = {
   genre: string[];
   duration_in_seconds: number;
   album: string;
-  logo: string | null;
+  logo: string | TrackLogo | null;
   track_file: string;
-  stared_user: number[];
+  staredUser: number[];
 };

@@ -12,12 +12,16 @@
   margin-bottom: 20px;
 }
 
+.navToggle {
+  display: none;
+}
+
 .navMenu {
   display: block;
   visibility: visible;
 }
 
-.navMenuHidden {
+.navToggle:not(:checked) ~ .navMenu {
   display: none;
 }
 

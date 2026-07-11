@@ -3,10 +3,15 @@
 import classNames from 'classnames';
 import { useMemo, useState } from 'react';
 import Track from '@/components/Track/Track';
-import { data } from '@/data';
+import { Track as TrackType } from '@/types/Track.types';
 import styles from './Centerblock.module.css';
 
 type FilterName = 'author' | 'year' | 'genre';
+
+type CenterblockProps = {
+  tracks: TrackType[];
+  title?: string;
+};
 
 const FILTER_LABELS: Record<FilterName, string> = {
   author: 'исполнителю',
@@ -14,11 +19,11 @@ const FILTER_LABELS: Record<FilterName, string> = {
   genre: 'жанру',
 };
 
-const getUniqueAuthors = (tracks: typeof data): string[] => {
+const getUniqueAuthors = (tracks: TrackType[]): string[] => {
   return [...new Set(tracks.map((track) => track.author))];
 };
 
-const getUniqueYears = (tracks: typeof data): number[] => {
+const getUniqueYears = (tracks: TrackType[]): number[] => {
   const years = tracks.map((track) =>
     new Date(track.release_date).getFullYear(),
   );
@@ -26,18 +31,21 @@ const getUniqueYears = (tracks: typeof data): number[] => {
   return [...new Set(years)].sort((a, b) => a - b);
 };
 
-const getUniqueGenres = (tracks: typeof data): string[] => {
+const getUniqueGenres = (tracks: TrackType[]): string[] => {
   const genres = tracks.flatMap((track) => track.genre);
 
   return [...new Set(genres)];
 };
 
-export default function Centerblock() {
+export default function Centerblock({
+  tracks,
+  title = 'Треки',
+}: CenterblockProps) {
   const [activeFilter, setActiveFilter] = useState<FilterName | null>(null);
 
-  const uniqueAuthors = useMemo(() => getUniqueAuthors(data), []);
-  const uniqueYears = useMemo(() => getUniqueYears(data), []);
-  const uniqueGenres = useMemo(() => getUniqueGenres(data), []);
+  const uniqueAuthors = useMemo(() => getUniqueAuthors(tracks), [tracks]);
+  const uniqueYears = useMemo(() => getUniqueYears(tracks), [tracks]);
+  const uniqueGenres = useMemo(() => getUniqueGenres(tracks), [tracks]);
 
   const handleFilterClick = (nameFilter: FilterName) => {
     setActiveFilter((prev) => (prev === nameFilter ? null : nameFilter));
@@ -67,7 +75,7 @@ export default function Centerblock() {
           name="search"
         />
       </div>
-      <h2 className={styles.centerblockH2}>Треки</h2>
+      <h2 className={styles.centerblockH2}>{title}</h2>
       <div className={styles.centerblockFilter}>
         <div className={styles.filterTitle}>Искать по:</div>
         <div className={styles.filterButtons}>
@@ -114,7 +122,7 @@ export default function Centerblock() {
           </div>
         </div>
         <div className={styles.contentPlaylist}>
-          {data.map((track) => (
+          {tracks.map((track) => (
             <Track key={track._id} {...track} />
           ))}
         </div>

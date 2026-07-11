@@ -1,5 +1,4 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { data } from '@/data';
 import { Track } from '@/types/Track.types';
 
 type TrackState = {
@@ -81,7 +80,7 @@ const setTrackByIndex = (state: TrackState, index: number) => {
 };
 
 const initialState: TrackState = {
-  playlist: data,
+  playlist: [],
   currentTrack: null,
   currentTrackIndex: -1,
   isPlaying: false,
@@ -96,6 +95,18 @@ const trackSlice = createSlice({
   name: 'tracks',
   initialState,
   reducers: {
+    setPlaylist: (state, action: PayloadAction<Track[]>) => {
+      state.playlist = action.payload;
+
+      if (
+        state.currentTrack &&
+        !action.payload.some((track) => track._id === state.currentTrack?._id)
+      ) {
+        state.currentTrack = null;
+        state.currentTrackIndex = -1;
+        state.isPlaying = false;
+      }
+    },
     setCurrentTrack: (state, action: PayloadAction<Track>) => {
       const index = state.playlist.findIndex(
         (track) => track._id === action.payload._id,
@@ -152,6 +163,7 @@ const trackSlice = createSlice({
 });
 
 export const {
+  setPlaylist,
   setCurrentTrack,
   setIsPlaying,
   togglePlay,
