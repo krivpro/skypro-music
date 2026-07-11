@@ -6,6 +6,10 @@
   background: rgba(28, 28, 28, 0.5);
 }
 
+.audio {
+  display: none;
+}
+
 .barContent {
   display: flex;
   flex-direction: column;
