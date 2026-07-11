@@ -5,6 +5,14 @@ import { useCallback, useMemo, useState } from 'react';
 import Track from '@/components/Track/Track';
 import { Track as TrackType } from '@/types/Track.types';
 import { dedupeTracksById, getTrackKey } from '@/utils/dedupeTracks';
+import {
+  defaultTrackFilters,
+  filterTracks,
+  getUniqueAuthors,
+  getUniqueGenres,
+  getUniqueYears,
+  TrackFiltersState,
+} from '@/utils/filterTracks';
 import styles from './Centerblock.module.css';
 
 type FilterName = 'author' | 'year' | 'genre';
@@ -20,39 +28,13 @@ const FILTER_LABELS: Record<FilterName, string> = {
   genre: 'жанру',
 };
 
-const getUniqueAuthors = (tracks: TrackType[]): string[] => {
-  return [
-    ...new Set(
-      tracks
-        .map((track) => track.author?.trim())
-        .filter((author): author is string => Boolean(author)),
-    ),
-  ];
-};
-
-const getUniqueYears = (tracks: TrackType[]): number[] => {
-  const years = tracks
-    .map((track) => new Date(track.release_date).getFullYear())
-    .filter((year) => !Number.isNaN(year));
-
-  return [...new Set(years)].sort((a, b) => a - b);
-};
-
-const getUniqueGenres = (tracks: TrackType[]): string[] => {
-  const genres = tracks.flatMap((track) => track.genre ?? []);
-
-  return [
-    ...new Set(
-      genres.filter((genre): genre is string => Boolean(genre?.trim())),
-    ),
-  ];
-};
-
 export default function Centerblock({
   tracks,
   title = 'Треки',
 }: CenterblockProps) {
   const [activeFilter, setActiveFilter] = useState<FilterName | null>(null);
+  const [filters, setFilters] =
+    useState<TrackFiltersState>(defaultTrackFilters);
 
   const uniqueTracks = useMemo(() => dedupeTracksById(tracks), [tracks]);
   const uniqueAuthors = useMemo(
@@ -65,8 +47,43 @@ export default function Centerblock({
     [uniqueTracks],
   );
 
+  const filteredTracks = useMemo(
+    () => filterTracks(uniqueTracks, filters),
+    [filters, uniqueTracks],
+  );
+
   const handleFilterClick = useCallback((nameFilter: FilterName) => {
     setActiveFilter((prev) => (prev === nameFilter ? null : nameFilter));
+  }, []);
+
+  const handleSearchChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const search = event.target.value;
+
+      setFilters((prev) => ({ ...prev, search }));
+    },
+    [],
+  );
+
+  const handleAuthorSelect = useCallback((author: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      author: prev.author === author ? null : author,
+    }));
+  }, []);
+
+  const handleGenreSelect = useCallback((genre: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      genre: prev.genre === genre ? null : genre,
+    }));
+  }, []);
+
+  const handleYearSelect = useCallback((year: number) => {
+    setFilters((prev) => ({
+      ...prev,
+      year: prev.year === year ? null : year,
+    }));
   }, []);
 
   const getFilterItems = useCallback(
@@ -83,6 +100,55 @@ export default function Centerblock({
     [uniqueAuthors, uniqueYears, uniqueGenres],
   );
 
+  const isFilterButtonActive = useCallback(
+    (nameFilter: FilterName) => {
+      if (activeFilter === nameFilter) {
+        return true;
+      }
+
+      switch (nameFilter) {
+        case 'author':
+          return filters.author !== null;
+        case 'year':
+          return filters.year !== null;
+        case 'genre':
+          return filters.genre !== null;
+      }
+    },
+    [activeFilter, filters.author, filters.genre, filters.year],
+  );
+
+  const isFilterItemActive = useCallback(
+    (nameFilter: FilterName, item: string | number) => {
+      switch (nameFilter) {
+        case 'author':
+          return filters.author === item;
+        case 'year':
+          return filters.year === item;
+        case 'genre':
+          return filters.genre === item;
+      }
+    },
+    [filters.author, filters.genre, filters.year],
+  );
+
+  const handleFilterItemClick = useCallback(
+    (nameFilter: FilterName, item: string | number) => {
+      switch (nameFilter) {
+        case 'author':
+          handleAuthorSelect(String(item));
+          break;
+        case 'year':
+          handleYearSelect(Number(item));
+          break;
+        case 'genre':
+          handleGenreSelect(String(item));
+          break;
+      }
+    },
+    [handleAuthorSelect, handleGenreSelect, handleYearSelect],
+  );
+
   return (
     <div className={styles.centerblock}>
       <div className={styles.centerblockSearch}>
@@ -94,6 +160,8 @@ export default function Centerblock({
           type="search"
           placeholder="Поиск"
           name="search"
+          value={filters.search}
+          onChange={handleSearchChange}
         />
       </div>
       <h2 className={styles.centerblockH2}>{title}</h2>
@@ -104,7 +172,7 @@ export default function Centerblock({
             <div key={nameFilter} className={styles.filterWrapper}>
               <div
                 className={classNames(styles.filterButton, 'btn-text', {
-                  [styles.active]: activeFilter === nameFilter,
+                  [styles.active]: isFilterButtonActive(nameFilter),
                 })}
                 onClick={() => handleFilterClick(nameFilter)}
               >
@@ -114,7 +182,16 @@ export default function Centerblock({
                 <div className={styles.filterDropdown}>
                   <div className={styles.filterList}>
                     {getFilterItems(nameFilter).map((item) => (
-                      <div key={String(item)} className={styles.filterItem}>
+                      <div
+                        key={String(item)}
+                        className={classNames(styles.filterItem, {
+                          [styles.filterItemActive]: isFilterItemActive(
+                            nameFilter,
+                            item,
+                          ),
+                        })}
+                        onClick={() => handleFilterItemClick(nameFilter, item)}
+                      >
                         {item}
                       </div>
                     ))}
@@ -143,7 +220,7 @@ export default function Centerblock({
           </div>
         </div>
         <div className={styles.contentPlaylist}>
-          {uniqueTracks.map((track, index) => (
+          {filteredTracks.map((track, index) => (
             <Track key={getTrackKey(track, index)} {...track} />
           ))}
         </div>

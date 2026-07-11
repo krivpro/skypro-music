@@ -3,17 +3,21 @@ import { useDispatch, useSelector, useStore } from 'react-redux';
 import { authSliceReducer } from '@/store/features/authSlice';
 import { trackSliceReducer } from '@/store/features/trackSlice';
 
-export const makeStore = () => {
+const rootReducer = combineReducers({
+  auth: authSliceReducer,
+  tracks: trackSliceReducer,
+});
+
+export type RootState = ReturnType<typeof rootReducer>;
+
+export const makeStore = (preloadedState?: Partial<RootState>) => {
   return configureStore({
-    reducer: combineReducers({
-      auth: authSliceReducer,
-      tracks: trackSliceReducer,
-    }),
+    reducer: rootReducer,
+    preloadedState: preloadedState as RootState | undefined,
   });
 };
 
 export type AppStore = ReturnType<typeof makeStore>;
-export type RootState = ReturnType<AppStore['getState']>;
 export type AppDispatch = AppStore['dispatch'];
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();

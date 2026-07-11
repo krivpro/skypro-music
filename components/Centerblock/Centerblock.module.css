@@ -137,6 +137,11 @@
   text-decoration: underline;
 }
 
+.filterItemActive {
+  color: #b672ff;
+  text-decoration: underline;
+}
+
 .centerblockContent {
   display: flex;
   flex-direction: column;

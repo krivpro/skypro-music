@@ -44,8 +44,10 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
     }
 
     return (
-      playlist.find((item) => isSameTrackId(item._id, track._id)) ??
-      favoriteTracks.find((item) => isSameTrackId(item._id, track._id)) ??
+      playlist.find((item: Track) => isSameTrackId(item._id, track._id)) ??
+      favoriteTracks.find((item: Track) =>
+        isSameTrackId(item._id, track._id),
+      ) ??
       track
     );
   }, [favoriteTracks, playlist, track]);

@@ -110,24 +110,30 @@
 .trackTime {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  width: 60px;
+  flex-shrink: 0;
 }
 
 .trackLikeButton {
-  margin-right: 4px;
+  padding: 0;
+  margin: 0;
 }
 
 .trackTimeSvg {
   width: 14px;
   height: 12px;
-  margin-right: 17px;
+  margin-right: 0;
 }
 
 .trackTimeText {
+  width: 36px;
+  flex-shrink: 0;
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
   color: #696969;
 }
