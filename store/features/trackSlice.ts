@@ -1,0 +1,167 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { data } from '@/data';
+import { Track } from '@/types/Track.types';
+
+type TrackState = {
+  playlist: Track[];
+  currentTrack: Track | null;
+  currentTrackIndex: number;
+  isPlaying: boolean;
+  isShuffle: boolean;
+  isRepeat: boolean;
+  volume: number;
+  currentTime: number;
+  duration: number;
+};
+
+const getNextTrackIndex = (state: TrackState): number => {
+  if (state.playlist.length === 0) {
+    return -1;
+  }
+
+  if (state.isShuffle) {
+    if (state.playlist.length === 1) {
+      return 0;
+    }
+
+    let nextIndex = state.currentTrackIndex;
+
+    while (nextIndex === state.currentTrackIndex) {
+      nextIndex = Math.floor(Math.random() * state.playlist.length);
+    }
+
+    return nextIndex;
+  }
+
+  if (state.currentTrackIndex < 0) {
+    return 0;
+  }
+
+  return (state.currentTrackIndex + 1) % state.playlist.length;
+};
+
+const getPrevTrackIndex = (state: TrackState): number => {
+  if (state.playlist.length === 0) {
+    return -1;
+  }
+
+  if (state.isShuffle) {
+    if (state.playlist.length === 1) {
+      return 0;
+    }
+
+    let prevIndex = state.currentTrackIndex;
+
+    while (prevIndex === state.currentTrackIndex) {
+      prevIndex = Math.floor(Math.random() * state.playlist.length);
+    }
+
+    return prevIndex;
+  }
+
+  if (state.currentTrackIndex < 0) {
+    return state.playlist.length - 1;
+  }
+
+  return (
+    (state.currentTrackIndex - 1 + state.playlist.length) %
+    state.playlist.length
+  );
+};
+
+const setTrackByIndex = (state: TrackState, index: number) => {
+  if (index < 0 || index >= state.playlist.length) {
+    return;
+  }
+
+  state.currentTrackIndex = index;
+  state.currentTrack = state.playlist[index];
+  state.isPlaying = true;
+  state.currentTime = 0;
+};
+
+const initialState: TrackState = {
+  playlist: data,
+  currentTrack: null,
+  currentTrackIndex: -1,
+  isPlaying: false,
+  isShuffle: false,
+  isRepeat: false,
+  volume: 0.5,
+  currentTime: 0,
+  duration: 0,
+};
+
+const trackSlice = createSlice({
+  name: 'tracks',
+  initialState,
+  reducers: {
+    setCurrentTrack: (state, action: PayloadAction<Track>) => {
+      const index = state.playlist.findIndex(
+        (track) => track._id === action.payload._id,
+      );
+
+      if (index === -1) {
+        return;
+      }
+
+      setTrackByIndex(state, index);
+    },
+    setIsPlaying: (state, action: PayloadAction<boolean>) => {
+      state.isPlaying = action.payload;
+    },
+    togglePlay: (state) => {
+      if (state.currentTrack) {
+        state.isPlaying = !state.isPlaying;
+      }
+    },
+    nextTrack: (state) => {
+      const nextIndex = getNextTrackIndex(state);
+
+      if (nextIndex === -1) {
+        return;
+      }
+
+      setTrackByIndex(state, nextIndex);
+    },
+    prevTrack: (state) => {
+      const prevIndex = getPrevTrackIndex(state);
+
+      if (prevIndex === -1) {
+        return;
+      }
+
+      setTrackByIndex(state, prevIndex);
+    },
+    toggleShuffle: (state) => {
+      state.isShuffle = !state.isShuffle;
+    },
+    toggleRepeat: (state) => {
+      state.isRepeat = !state.isRepeat;
+    },
+    setVolume: (state, action: PayloadAction<number>) => {
+      state.volume = action.payload;
+    },
+    setCurrentTime: (state, action: PayloadAction<number>) => {
+      state.currentTime = action.payload;
+    },
+    setDuration: (state, action: PayloadAction<number>) => {
+      state.duration = action.payload;
+    },
+  },
+});
+
+export const {
+  setCurrentTrack,
+  setIsPlaying,
+  togglePlay,
+  nextTrack,
+  prevTrack,
+  toggleShuffle,
+  toggleRepeat,
+  setVolume,
+  setCurrentTime,
+  setDuration,
+} = trackSlice.actions;
+
+export const trackSliceReducer = trackSlice.reducer;
