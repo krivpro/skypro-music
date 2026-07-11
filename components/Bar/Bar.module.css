@@ -17,8 +17,19 @@
 
 .barPlayerProgress {
   width: 100%;
-  height: 5px;
   background: #2e2e2e;
+}
+
+.barTime {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px 4px;
+}
+
+.barTimeText {
+  font-size: 12px;
+  line-height: 16px;
+  color: #696969;
 }
 
 .barPlayerBlock {
@@ -60,6 +71,7 @@
 
 .playerBtnPrev {
   margin-right: 23px;
+  cursor: pointer;
 }
 
 .playerBtnPrevSvg {
@@ -69,6 +81,7 @@
 
 .playerBtnPlay {
   margin-right: 23px;
+  cursor: pointer;
 }
 
 .playerBtnPlaySvg {
@@ -80,6 +93,7 @@
 .playerBtnNext {
   margin-right: 28px;
   fill: #a53939;
+  cursor: pointer;
 }
 
 .playerBtnNextSvg {
@@ -91,6 +105,12 @@
 
 .playerBtnRepeat {
   margin-right: 24px;
+  cursor: pointer;
+}
+
+.playerBtnActive .playerBtnRepeatSvg,
+.playerBtnActive .playerBtnShuffleSvg {
+  stroke: #b672ff;
 }
 
 .playerBtnRepeatSvg {
@@ -103,6 +123,7 @@
 .playerBtnShuffle {
   display: flex;
   align-items: center;
+  cursor: pointer;
 }
 
 .playerBtnShuffleSvg {
