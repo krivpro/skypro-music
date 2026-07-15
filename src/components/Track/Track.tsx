@@ -3,16 +3,14 @@
 import classNames from 'classnames';
 import Link from 'next/link';
 import LikeButton from '@/components/LikeButton/LikeButton';
-import { Track as TrackType } from '@/types/Track.types';
 import { formatTime } from '@/utils/formatTime';
 import { useAppDispatch, useAppSelector } from '@/store/store';
 import { setCurrentTrack } from '@/store/features/trackSlice';
 import { playTrackAudio } from '@/lib/audioElement';
+import { TrackProps } from './types';
 import styles from './Track.module.css';
 
-type TrackProps = TrackType;
-
-export default function Track(track: TrackProps) {
+export default function Track({ playlist, ...track }: TrackProps) {
   const dispatch = useAppDispatch();
   const { currentTrack, isPlaying } = useAppSelector((state) => state.tracks);
 
@@ -20,7 +18,7 @@ export default function Track(track: TrackProps) {
   const isActive = isCurrentTrack && isPlaying;
 
   const handleTrackClick = () => {
-    dispatch(setCurrentTrack(track));
+    dispatch(setCurrentTrack({ track, playlist }));
     playTrackAudio(track.track_file);
   };
 

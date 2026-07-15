@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { addLike, removeLike } from '@/services/likesApi';
 import { ApiError } from '@/services/fetchApi';
 import {
@@ -32,6 +32,12 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // SSR и первый клиентский рендер должны совпасть: auth/лайки живут в клиентском Redux.
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const userId = useMemo(
     () => (access ? getUserIdFromToken(access) : null),
@@ -52,7 +58,8 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
     );
   }, [favoriteTracks, playlist, track]);
 
-  const isLike = isTrackLikedByUser(actualTrack, userId, favoriteTracks);
+  const isLike =
+    hasMounted && isTrackLikedByUser(actualTrack, userId, favoriteTracks);
   const likesCount = actualTrack?.staredUser?.length ?? track?.staredUser?.length ?? 0;
 
   const toggleLike = useCallback(() => {

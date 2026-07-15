@@ -3,7 +3,6 @@
 import classNames from 'classnames';
 import { useCallback, useMemo, useState } from 'react';
 import Track from '@/components/Track/Track';
-import { Track as TrackType } from '@/types/Track.types';
 import { dedupeTracksById, getTrackKey } from '@/utils/dedupeTracks';
 import {
   defaultTrackFilters,
@@ -13,20 +12,14 @@ import {
   getUniqueYears,
   TrackFiltersState,
 } from '@/utils/filterTracks';
+import { FILTER_LABELS, FILTER_NAMES } from './constants';
+import {
+  getFilterItems,
+  isFilterButtonActive,
+  isFilterItemActive,
+} from './helpers';
+import { CenterblockProps, FilterName } from './types';
 import styles from './Centerblock.module.css';
-
-type FilterName = 'author' | 'year' | 'genre';
-
-type CenterblockProps = {
-  tracks: TrackType[];
-  title?: string;
-};
-
-const FILTER_LABELS: Record<FilterName, string> = {
-  author: 'исполнителю',
-  year: 'году выпуска',
-  genre: 'жанру',
-};
 
 export default function Centerblock({
   tracks,
@@ -86,52 +79,6 @@ export default function Centerblock({
     }));
   }, []);
 
-  const getFilterItems = useCallback(
-    (nameFilter: FilterName): (string | number)[] => {
-      switch (nameFilter) {
-        case 'author':
-          return uniqueAuthors;
-        case 'year':
-          return uniqueYears;
-        case 'genre':
-          return uniqueGenres;
-      }
-    },
-    [uniqueAuthors, uniqueYears, uniqueGenres],
-  );
-
-  const isFilterButtonActive = useCallback(
-    (nameFilter: FilterName) => {
-      if (activeFilter === nameFilter) {
-        return true;
-      }
-
-      switch (nameFilter) {
-        case 'author':
-          return filters.author !== null;
-        case 'year':
-          return filters.year !== null;
-        case 'genre':
-          return filters.genre !== null;
-      }
-    },
-    [activeFilter, filters.author, filters.genre, filters.year],
-  );
-
-  const isFilterItemActive = useCallback(
-    (nameFilter: FilterName, item: string | number) => {
-      switch (nameFilter) {
-        case 'author':
-          return filters.author === item;
-        case 'year':
-          return filters.year === item;
-        case 'genre':
-          return filters.genre === item;
-      }
-    },
-    [filters.author, filters.genre, filters.year],
-  );
-
   const handleFilterItemClick = useCallback(
     (nameFilter: FilterName, item: string | number) => {
       switch (nameFilter) {
@@ -168,11 +115,15 @@ export default function Centerblock({
       <div className={styles.centerblockFilter}>
         <div className={styles.filterTitle}>Искать по:</div>
         <div className={styles.filterButtons}>
-          {(Object.keys(FILTER_LABELS) as FilterName[]).map((nameFilter) => (
+          {FILTER_NAMES.map((nameFilter) => (
             <div key={nameFilter} className={styles.filterWrapper}>
               <div
                 className={classNames(styles.filterButton, 'btn-text', {
-                  [styles.active]: isFilterButtonActive(nameFilter),
+                  [styles.active]: isFilterButtonActive(
+                    nameFilter,
+                    activeFilter,
+                    filters,
+                  ),
                 })}
                 onClick={() => handleFilterClick(nameFilter)}
               >
@@ -181,13 +132,19 @@ export default function Centerblock({
               {activeFilter === nameFilter && (
                 <div className={styles.filterDropdown}>
                   <div className={styles.filterList}>
-                    {getFilterItems(nameFilter).map((item) => (
+                    {getFilterItems(
+                      nameFilter,
+                      uniqueAuthors,
+                      uniqueYears,
+                      uniqueGenres,
+                    ).map((item) => (
                       <div
                         key={String(item)}
                         className={classNames(styles.filterItem, {
                           [styles.filterItemActive]: isFilterItemActive(
                             nameFilter,
                             item,
+                            filters,
                           ),
                         })}
                         onClick={() => handleFilterItemClick(nameFilter, item)}
@@ -221,7 +178,11 @@ export default function Centerblock({
         </div>
         <div className={styles.contentPlaylist}>
           {filteredTracks.map((track, index) => (
-            <Track key={getTrackKey(track, index)} {...track} />
+            <Track
+              key={getTrackKey(track, index)}
+              {...track}
+              playlist={filteredTracks}
+            />
           ))}
         </div>
       </div>

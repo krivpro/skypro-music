@@ -110,9 +110,14 @@ const trackSlice = createSlice({
         state.isPlaying = false;
       }
     },
-    setCurrentTrack: (state, action: PayloadAction<Track>) => {
-      const index = state.playlist.findIndex(
-        (track) => track._id === action.payload._id,
+    setCurrentTrack: (
+      state,
+      action: PayloadAction<{ track: Track; playlist: Track[] }>,
+    ) => {
+      state.playlist = dedupeTracksById(action.payload.playlist);
+
+      const index = state.playlist.findIndex((track) =>
+        isSameTrackId(track._id, action.payload.track._id),
       );
 
       if (index === -1) {

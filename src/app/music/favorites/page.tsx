@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Centerblock from '@/components/Centerblock/Centerblock';
 import PlaylistInitializer from '@/components/PlaylistInitializer/PlaylistInitializer';
@@ -8,12 +8,17 @@ import { useAppSelector } from '@/store/store';
 
 export default function FavoritesPage() {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const { isAuth, isInitialized } = useAppSelector((state) => state.auth);
   const { favoriteTracks } = useAppSelector((state) => state.tracks);
   const hasCheckedAccess = useRef(false);
 
   useEffect(() => {
-    if (!isInitialized || hasCheckedAccess.current) {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || !isInitialized || hasCheckedAccess.current) {
       return;
     }
 
@@ -22,9 +27,9 @@ export default function FavoritesPage() {
     if (!isAuth) {
       router.replace('/auth/signin');
     }
-  }, [isAuth, isInitialized, router]);
+  }, [mounted, isAuth, isInitialized, router]);
 
-  if (!isInitialized) {
+  if (!mounted || !isInitialized) {
     return <p>Загрузка...</p>;
   }
 

@@ -3,15 +3,9 @@
 import classNames from 'classnames';
 import { MouseEvent } from 'react';
 import { useLikeTrack } from '@/hooks/useLikeTrack';
-import { Track } from '@/types/Track.types';
+import { LIKE_ACTIVE_COLOR, LIKE_INACTIVE_COLOR } from './constants';
+import { LikeButtonProps } from './types';
 import styles from './LikeButton.module.css';
-
-type LikeButtonProps = {
-  track: Track | null;
-  className?: string;
-  svgClassName?: string;
-  showCount?: boolean;
-};
 
 export default function LikeButton({
   track,
@@ -44,8 +38,8 @@ export default function LikeButton({
           })}
           style={
             isLike
-              ? { fill: '#b672ff', stroke: '#b672ff' }
-              : { fill: 'transparent', stroke: '#696969' }
+              ? { fill: LIKE_ACTIVE_COLOR, stroke: LIKE_ACTIVE_COLOR }
+              : { fill: 'transparent', stroke: LIKE_INACTIVE_COLOR }
           }
         >
           <use xlinkHref="/img/icon/sprite.svg#icon-like" />

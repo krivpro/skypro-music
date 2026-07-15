@@ -1,12 +1,5 @@
-import { ChangeEvent } from 'react';
+import { ProgressBarProps } from './types';
 import styles from './ProgressBar.module.css';
-
-type ProgressBarProps = {
-  max: number;
-  value: number;
-  step: number;
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-};
 
 export default function ProgressBar({
   max,

@@ -1,24 +1,7 @@
 import Link from 'next/link';
 import SidebarPersonal from './SidebarPersonal';
+import { SIDEBAR_PLAYLISTS } from './constants';
 import styles from './Sidebar.module.css';
-
-const playlists = [
-  {
-    id: 2,
-    src: '/img/playlist01.png',
-    alt: 'Плейлист дня',
-  },
-  {
-    id: 3,
-    src: '/img/playlist02.png',
-    alt: '100 танцевальных хитов',
-  },
-  {
-    id: 4,
-    src: '/img/playlist03.png',
-    alt: 'Инди-заряд',
-  },
-];
 
 export default function Sidebar() {
   return (
@@ -26,7 +9,7 @@ export default function Sidebar() {
       <SidebarPersonal />
       <div className={styles.sidebarBlock}>
         <div className={styles.sidebarList}>
-          {playlists.map((playlist) => (
+          {SIDEBAR_PLAYLISTS.map((playlist) => (
             <div key={playlist.id} className={styles.sidebarItem}>
               <Link
                 className={styles.sidebarLink}
