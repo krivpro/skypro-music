@@ -1,3 +1,4 @@
+import { API_ERROR_MESSAGES } from '@/lib/errorMessages';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
 
 describe('getApiErrorMessage', () => {
@@ -24,8 +25,6 @@ describe('getApiErrorMessage', () => {
   });
 
   it('возвращает дефолтное сообщение для неизвестного ответа', () => {
-    expect(getApiErrorMessage(null)).toBe(
-      'Произошла ошибка при выполнении запроса',
-    );
+    expect(getApiErrorMessage(null)).toBe(API_ERROR_MESSAGES.REQUEST_FAILED);
   });
 });

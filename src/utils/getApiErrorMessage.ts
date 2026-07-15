@@ -1,3 +1,4 @@
+import { API_ERROR_MESSAGES } from '@/lib/errorMessages';
 import { ApiErrorResponse } from '@/types/Api.types';
 
 const isApiErrorResponse = (data: unknown): data is ApiErrorResponse => {
@@ -32,7 +33,7 @@ const getNestedErrors = (data: ApiErrorResponse): string | null => {
 
 export const getApiErrorMessage = (data: unknown): string => {
   if (!isApiErrorResponse(data)) {
-    return 'Произошла ошибка при выполнении запроса';
+    return API_ERROR_MESSAGES.REQUEST_FAILED;
   }
 
   const nestedError = getNestedErrors(data);
@@ -61,5 +62,5 @@ export const getApiErrorMessage = (data: unknown): string => {
     }
   }
 
-  return 'Произошла ошибка при выполнении запроса';
+  return API_ERROR_MESSAGES.REQUEST_FAILED;
 };

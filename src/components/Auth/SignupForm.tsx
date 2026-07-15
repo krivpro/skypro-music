@@ -5,20 +5,21 @@ import classNames from 'classnames';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { API_ERROR_MESSAGES } from '@/lib/errorMessages';
 import { signupUser } from '@/services/authApi';
 import { ApiError } from '@/services/fetchApi';
-import styles from '@/app/auth/signup/signup.module.css';
+import styles from './Auth.module.css';
 
 export default function SignupForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
-  const [error, setError] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError('');
+    setErrorMessage('');
 
     try {
       await signupUser({
@@ -28,23 +29,23 @@ export default function SignupForm() {
         password_repeat: repeatPassword,
       });
       router.push('/auth/signin');
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorMessage(error.message);
         return;
       }
 
-      setError('Произошла ошибка при выполнении запроса');
+      setErrorMessage(API_ERROR_MESSAGES.REQUEST_FAILED);
     }
   };
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.containerEnter}>
-        <div className={styles.modal__block}>
-          <form className={styles.modal__form} onSubmit={handleSubmit}>
+        <div className={styles.modalBlock}>
+          <form className={styles.modalForm} onSubmit={handleSubmit}>
             <Link href="/music/main">
-              <div className={styles.modal__logo}>
+              <div className={styles.modalLogo}>
                 <Image
                   src="/img/logo_modal.png"
                   alt="logo"
@@ -54,7 +55,7 @@ export default function SignupForm() {
               </div>
             </Link>
             <input
-              className={classNames(styles.modal__input, styles.login)}
+              className={classNames(styles.modalInput, styles.signupInput)}
               type="email"
               name="email"
               placeholder="Почта"
@@ -63,7 +64,7 @@ export default function SignupForm() {
               required
             />
             <input
-              className={styles.modal__input}
+              className={classNames(styles.modalInput, styles.signupInput)}
               type="password"
               name="password"
               placeholder="Пароль"
@@ -72,7 +73,7 @@ export default function SignupForm() {
               required
             />
             <input
-              className={styles.modal__input}
+              className={classNames(styles.modalInput, styles.signupInput)}
               type="password"
               name="password_repeat"
               placeholder="Повторите пароль"
@@ -80,8 +81,14 @@ export default function SignupForm() {
               onChange={(event) => setRepeatPassword(event.target.value)}
               required
             />
-            <div className={styles.errorContainer}>{error}</div>
-            <button type="submit" className={styles.modal__btnSignupEnt}>
+            <div className={styles.errorContainer}>{errorMessage}</div>
+            <button
+              type="submit"
+              className={classNames(
+                styles.modalBtnPrimary,
+                styles.modalBtnSignupSubmit,
+              )}
+            >
               Зарегистрироваться
             </button>
           </form>

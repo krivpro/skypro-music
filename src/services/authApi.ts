@@ -1,23 +1,14 @@
 import { API_BASE_URL } from '@/lib/constants';
-import { AuthResponse } from '@/types/Api.types';
+import { API_ERROR_MESSAGES } from '@/lib/errorMessages';
+import {
+  AuthResponse,
+  LoginPayload,
+  RefreshPayload,
+  SignupPayload,
+} from '@/types/Api.types';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
 import { ApiError } from './fetchApi';
-
-type LoginPayload = {
-  email: string;
-  password: string;
-};
-
-type SignupPayload = {
-  email: string;
-  username: string;
-  password: string;
-  password_repeat: string;
-};
-
-type RefreshPayload = {
-  refresh: string;
-};
+import { readResponseJson } from './parseApiResponse';
 
 const isAuthResponse = (data: unknown): data is AuthResponse => {
   return (
@@ -43,13 +34,7 @@ async function fetchAuthRequest<T>(
     cache: 'no-store',
   });
 
-  let json: unknown;
-
-  try {
-    json = await response.json();
-  } catch {
-    throw new ApiError('Не удалось обработать ответ сервера');
-  }
+  const json = await readResponseJson(response);
 
   if (!response.ok) {
     throw new ApiError(getApiErrorMessage(json));
@@ -62,7 +47,7 @@ export function loginUser(payload: LoginPayload): Promise<AuthResponse> {
   return fetchAuthRequest<AuthResponse>('/user/token/', payload).then(
     (json) => {
       if (!isAuthResponse(json)) {
-        throw new ApiError('Неверный формат ответа сервера');
+        throw new ApiError(API_ERROR_MESSAGES.INVALID_AUTH_RESPONSE);
       }
 
       return json;
@@ -79,7 +64,7 @@ export function signupUser(payload: SignupPayload): Promise<void> {
       throw new ApiError(
         typeof json.message === 'string'
           ? json.message
-          : 'Ошибка регистрации',
+          : API_ERROR_MESSAGES.SIGNUP_FAILED,
       );
     }
   });
@@ -93,7 +78,7 @@ export function refreshToken(refresh: string): Promise<AuthResponse> {
     payload,
   ).then((json) => {
     if (typeof json.access !== 'string') {
-      throw new ApiError('Неверный формат ответа сервера');
+      throw new ApiError(API_ERROR_MESSAGES.INVALID_AUTH_RESPONSE);
     }
 
     return {

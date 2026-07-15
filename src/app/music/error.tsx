@@ -1,11 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-
-type MusicErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
+import { MusicErrorProps } from './types';
 
 export default function MusicError({ error, reset }: MusicErrorProps) {
   useEffect(() => {

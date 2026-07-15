@@ -1,7 +1,6 @@
 'use client';
 
 import classNames from 'classnames';
-import Link from 'next/link';
 import { ChangeEvent, useEffect, useRef } from 'react';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import LikeButton from '@/components/LikeButton/LikeButton';
@@ -53,11 +52,6 @@ export default function Bar() {
     }
 
     audio.src = currentTrack.track_file;
-    audio.loop = isRepeat;
-
-    if (isPlaying) {
-      void audio.play().catch(() => {});
-    }
   }, [currentTrack]);
 
   useEffect(() => {
@@ -78,7 +72,7 @@ export default function Bar() {
     } else {
       audio.pause();
     }
-  }, [isPlaying]);
+  }, [currentTrack, isPlaying]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -223,14 +217,14 @@ export default function Bar() {
                   </svg>
                 </div>
                 <div className={styles.trackPlayAuthor}>
-                  <Link className={styles.trackPlayAuthorLink} href="#">
+                  <span className={styles.trackPlayAuthorLink}>
                     {currentTrack?.name ?? ''}
-                  </Link>
+                  </span>
                 </div>
                 <div className={styles.trackPlayAlbum}>
-                  <Link className={styles.trackPlayAlbumLink} href="#">
+                  <span className={styles.trackPlayAlbumLink}>
                     {currentTrack?.author ?? ''}
-                  </Link>
+                  </span>
                 </div>
               </div>
 

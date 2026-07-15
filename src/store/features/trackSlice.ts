@@ -129,11 +129,6 @@ const trackSlice = createSlice({
     setIsPlaying: (state, action: PayloadAction<boolean>) => {
       state.isPlaying = action.payload;
     },
-    togglePlay: (state) => {
-      if (state.currentTrack) {
-        state.isPlaying = !state.isPlaying;
-      }
-    },
     nextTrack: (state) => {
       const nextIndex = getNextTrackIndex(state);
 
@@ -215,7 +210,6 @@ export const {
   setPlaylist,
   setCurrentTrack,
   setIsPlaying,
-  togglePlay,
   nextTrack,
   prevTrack,
   toggleShuffle,

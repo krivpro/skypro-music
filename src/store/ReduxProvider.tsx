@@ -1,19 +1,15 @@
 'use client';
 
-import { useRef } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
-import { AppStore, makeStore } from './store';
+import { makeStore } from './store';
 
-export default function ReduxProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const storeRef = useRef<AppStore | null>(null);
+type ReduxProviderProps = {
+  children: ReactNode;
+};
 
-  if (!storeRef.current) {
-    storeRef.current = makeStore();
-  }
+export default function ReduxProvider({ children }: ReduxProviderProps) {
+  const [store] = useState(() => makeStore());
 
-  return <Provider store={storeRef.current}>{children}</Provider>;
+  return <Provider store={store}>{children}</Provider>;
 }

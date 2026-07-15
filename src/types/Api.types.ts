@@ -15,3 +15,19 @@ export type AuthResponse = {
   access: string;
   refresh: string;
 };
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type SignupPayload = {
+  email: string;
+  username: string;
+  password: string;
+  password_repeat: string;
+};
+
+export type RefreshPayload = {
+  refresh: string;
+};

@@ -3,10 +3,7 @@ import PlaylistInitializer from '@/components/PlaylistInitializer/PlaylistInitia
 import { getSelectionById } from '@/services/selectionsApi';
 import { getAllTracks } from '@/services/tracksApi';
 import { ApiError } from '@/services/fetchApi';
-
-type PlaylistPageProps = {
-  params: Promise<{ id: string }>;
-};
+import { PlaylistPageProps } from './types';
 
 export default async function PlaylistPage({ params }: PlaylistPageProps) {
   const { id } = await params;

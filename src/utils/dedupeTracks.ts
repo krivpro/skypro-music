@@ -1,6 +1,8 @@
 import { Track } from '@/types/Track.types';
 
-export const normalizeTrackId = (id: Track['_id'] | undefined): string | null => {
+export const normalizeTrackId = (
+  id: Track['_id'] | string | undefined,
+): string | null => {
   if (id === null || id === undefined) {
     return null;
   }
@@ -42,8 +44,8 @@ export const getTrackKey = (track: Track, index: number): string => {
 };
 
 export const isSameTrackId = (
-  firstId: Track['_id'] | undefined,
-  secondId: Track['_id'] | undefined,
+  firstId: Track['_id'] | string | undefined,
+  secondId: Track['_id'] | string | undefined,
 ): boolean => {
   const normalizedFirst = normalizeTrackId(firstId);
   const normalizedSecond = normalizeTrackId(secondId);

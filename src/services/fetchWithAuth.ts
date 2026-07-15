@@ -1,7 +1,7 @@
 import { API_BASE_URL } from '@/lib/constants';
-import { ApiResponse } from '@/types/Api.types';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
 import { ApiError } from './fetchApi';
+import { extractApiData, readResponseJson } from './parseApiResponse';
 
 export class AuthError extends ApiError {
   status: number;
@@ -12,15 +12,6 @@ export class AuthError extends ApiError {
     this.status = status;
   }
 }
-
-const isApiResponse = <T>(data: unknown): data is ApiResponse<T> => {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'success' in data &&
-    'data' in data
-  );
-};
 
 export async function fetchWithAuth<T>(
   endpoint: string,
@@ -37,13 +28,7 @@ export async function fetchWithAuth<T>(
     cache: 'no-store',
   });
 
-  let json: unknown;
-
-  try {
-    json = await response.json();
-  } catch {
-    throw new ApiError('Не удалось обработать ответ сервера');
-  }
+  const json = await readResponseJson(response);
 
   if (response.status === 401) {
     throw new AuthError(getApiErrorMessage(json), 401);
@@ -53,13 +38,5 @@ export async function fetchWithAuth<T>(
     throw new ApiError(getApiErrorMessage(json));
   }
 
-  if (isApiResponse<T>(json)) {
-    if (!json.success) {
-      throw new ApiError(getApiErrorMessage(json));
-    }
-
-    return json.data;
-  }
-
-  throw new ApiError(getApiErrorMessage(json));
+  return extractApiData<T>(json);
 }

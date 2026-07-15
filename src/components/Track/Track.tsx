@@ -1,7 +1,6 @@
 'use client';
 
 import classNames from 'classnames';
-import Link from 'next/link';
 import LikeButton from '@/components/LikeButton/LikeButton';
 import { formatTime } from '@/utils/formatTime';
 import { useAppDispatch, useAppSelector } from '@/store/store';
@@ -40,33 +39,17 @@ export default function Track({ playlist, ...track }: TrackProps) {
             )}
           </div>
           <div>
-            <Link
-              className={styles.trackTitleLink}
-              href="#"
-              onClick={(event) => event.preventDefault()}
-            >
+            <span className={styles.trackTitleLink}>
               {track.name}
               <span className={styles.trackTitleSpan} />
-            </Link>
+            </span>
           </div>
         </div>
         <div className={styles.trackAuthor}>
-          <Link
-            className={styles.trackAuthorLink}
-            href="#"
-            onClick={(event) => event.preventDefault()}
-          >
-            {track.author}
-          </Link>
+          <span className={styles.trackAuthorLink}>{track.author}</span>
         </div>
         <div className={styles.trackAlbum}>
-          <Link
-            className={styles.trackAlbumLink}
-            href="#"
-            onClick={(event) => event.preventDefault()}
-          >
-            {track.album}
-          </Link>
+          <span className={styles.trackAlbumLink}>{track.album}</span>
         </div>
         <div className={styles.trackTime}>
           <LikeButton

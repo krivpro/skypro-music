@@ -2,12 +2,12 @@ import { TrackFiltersState } from '@/utils/filterTracks';
 import { FilterName } from './types';
 
 export const getFilterItems = (
-  nameFilter: FilterName,
+  filterName: FilterName,
   uniqueAuthors: string[],
   uniqueYears: number[],
   uniqueGenres: string[],
 ): (string | number)[] => {
-  switch (nameFilter) {
+  switch (filterName) {
     case 'author':
       return uniqueAuthors;
     case 'year':
@@ -18,15 +18,15 @@ export const getFilterItems = (
 };
 
 export const isFilterButtonActive = (
-  nameFilter: FilterName,
+  filterName: FilterName,
   activeFilter: FilterName | null,
   filters: TrackFiltersState,
 ): boolean => {
-  if (activeFilter === nameFilter) {
+  if (activeFilter === filterName) {
     return true;
   }
 
-  switch (nameFilter) {
+  switch (filterName) {
     case 'author':
       return filters.author !== null;
     case 'year':
@@ -37,11 +37,11 @@ export const isFilterButtonActive = (
 };
 
 export const isFilterItemActive = (
-  nameFilter: FilterName,
+  filterName: FilterName,
   item: string | number,
   filters: TrackFiltersState,
 ): boolean => {
-  switch (nameFilter) {
+  switch (filterName) {
     case 'author':
       return filters.author === item;
     case 'year':

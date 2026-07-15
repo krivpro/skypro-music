@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { API_ERROR_MESSAGES } from '@/lib/errorMessages';
 import { addLike, removeLike } from '@/services/likesApi';
 import { ApiError } from '@/services/fetchApi';
 import {
@@ -16,68 +17,56 @@ import {
   updateTrackLikeState,
 } from '@/utils/trackLike';
 import { withReauth } from '@/utils/withReauth';
-
-type UseLikeTrackReturn = {
-  isLoading: boolean;
-  errorMsg: string | null;
-  toggleLike: () => void;
-  isLike: boolean;
-  likesCount: number;
-};
+import { useHasMounted } from './useHasMounted';
+import { UseLikeTrackReturn } from './types';
 
 export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
   const { favoriteTracks, playlist } = useAppSelector((state) => state.tracks);
   const { access, refresh, isAuth } = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
+  const hasMounted = useHasMounted();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  // SSR и первый клиентский рендер должны совпасть: auth/лайки живут в клиентском Redux.
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const userId = useMemo(
     () => (access ? getUserIdFromToken(access) : null),
     [access],
   );
 
-  const actualTrack = useMemo(() => {
+  const resolvedTrack = useMemo(() => {
     if (!track) {
       return null;
     }
 
     return (
-      playlist.find((item: Track) => isSameTrackId(item._id, track._id)) ??
-      favoriteTracks.find((item: Track) =>
-        isSameTrackId(item._id, track._id),
-      ) ??
+      playlist.find((item) => isSameTrackId(item._id, track._id)) ??
+      favoriteTracks.find((item) => isSameTrackId(item._id, track._id)) ??
       track
     );
   }, [favoriteTracks, playlist, track]);
 
-  const isLike =
-    hasMounted && isTrackLikedByUser(actualTrack, userId, favoriteTracks);
-  const likesCount = actualTrack?.staredUser?.length ?? track?.staredUser?.length ?? 0;
+  const isLiked =
+    hasMounted && isTrackLikedByUser(resolvedTrack, userId, favoriteTracks);
+  const likesCount =
+    resolvedTrack?.staredUser?.length ?? track?.staredUser?.length ?? 0;
 
   const toggleLike = useCallback(() => {
-    if (!track || !actualTrack) {
+    if (!track || !resolvedTrack) {
       return;
     }
 
     if (!isAuth || !access || userId === null) {
-      setErrorMsg('Нет авторизации');
+      setErrorMessage(API_ERROR_MESSAGES.NOT_AUTHORIZED);
       return;
     }
 
-    const actionApi = isLike ? removeLike : addLike;
-    const actionSlice = isLike ? removeLikedTrack : addLikedTrack;
-    const nextIsLiked = !isLike;
+    const actionApi = isLiked ? removeLike : addLike;
+    const actionSlice = isLiked ? removeLikedTrack : addLikedTrack;
+    const nextIsLiked = !isLiked;
 
     setIsLoading(true);
-    setErrorMsg(null);
+    setErrorMessage(null);
 
     withReauth(
       (token) => actionApi(token, track._id),
@@ -87,7 +76,7 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
     )
       .then(() => {
         const updatedTrack = updateTrackLikeState(
-          actualTrack,
+          resolvedTrack,
           userId,
           nextIsLiked,
         );
@@ -96,21 +85,21 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
       })
       .catch((error) => {
         if (error instanceof ApiError) {
-          setErrorMsg(error.message);
+          setErrorMessage(error.message);
           return;
         }
 
-        setErrorMsg('Произошла ошибка. Попробуйте позже');
+        setErrorMessage(API_ERROR_MESSAGES.TRY_LATER);
       })
       .finally(() => {
         setIsLoading(false);
       });
   }, [
     access,
-    actualTrack,
+    resolvedTrack,
     dispatch,
     isAuth,
-    isLike,
+    isLiked,
     refresh,
     track,
     userId,
@@ -118,9 +107,9 @@ export const useLikeTrack = (track: Track | null): UseLikeTrackReturn => {
 
   return {
     isLoading,
-    errorMsg,
+    errorMessage,
     toggleLike,
-    isLike,
+    isLiked,
     likesCount,
   };
 };

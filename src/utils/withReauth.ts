@@ -1,7 +1,6 @@
-import { AuthResponse } from '@/types/Api.types';
 import { AppDispatch } from '@/store/store';
 import { setTokens } from '@/store/features/authSlice';
-import { AUTH_REFRESH_KEY, AUTH_TOKEN_KEY } from '@/lib/constants';
+import { saveTokens } from '@/lib/authStorage';
 import { refreshToken } from '@/services/authApi';
 import { AuthError } from '@/services/fetchWithAuth';
 
@@ -18,8 +17,7 @@ export const withReauth = async <T>(
       const newTokens = await refreshToken(refresh);
 
       dispatch(setTokens(newTokens));
-      localStorage.setItem(AUTH_TOKEN_KEY, newTokens.access);
-      localStorage.setItem(AUTH_REFRESH_KEY, newTokens.refresh);
+      saveTokens(newTokens);
 
       return await apiFunction(newTokens.access);
     }

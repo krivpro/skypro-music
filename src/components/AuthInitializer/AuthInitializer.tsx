@@ -1,14 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
+import { getStoredTokens } from '@/lib/authStorage';
+import { getFavoriteTracks } from '@/services/likesApi';
 import { initAuthFromStorage } from '@/store/features/authSlice';
 import { setFavoriteTracks } from '@/store/features/trackSlice';
 import { useAppDispatch, useAppSelector } from '@/store/store';
-import {
-  AUTH_REFRESH_KEY,
-  AUTH_TOKEN_KEY,
-} from '@/lib/constants';
-import { getFavoriteTracks } from '@/services/likesApi';
 import { withReauth } from '@/utils/withReauth';
 
 export default function AuthInitializer() {
@@ -18,19 +15,7 @@ export default function AuthInitializer() {
   );
 
   useEffect(() => {
-    const storedAccess = localStorage.getItem(AUTH_TOKEN_KEY);
-    const storedRefresh = localStorage.getItem(AUTH_REFRESH_KEY);
-
-    if (storedAccess && storedRefresh) {
-      dispatch(
-        initAuthFromStorage({
-          access: storedAccess,
-          refresh: storedRefresh,
-        }),
-      );
-    } else {
-      dispatch(initAuthFromStorage(null));
-    }
+    dispatch(initAuthFromStorage(getStoredTokens()));
   }, [dispatch]);
 
   useEffect(() => {

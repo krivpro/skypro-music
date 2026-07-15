@@ -13,7 +13,7 @@ export default function LikeButton({
   svgClassName,
   showCount = true,
 }: LikeButtonProps) {
-  const { toggleLike, isLike, isLoading, likesCount, errorMsg } =
+  const { toggleLike, isLiked, isLoading, likesCount, errorMessage } =
     useLikeTrack(track);
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -26,18 +26,18 @@ export default function LikeButton({
       <button
         type="button"
         className={classNames(styles.likeButton, className, {
-          [styles.likeButtonActive]: isLike,
+          [styles.likeButtonActive]: isLiked,
           [styles.likeButtonLoading]: isLoading,
         })}
         onClick={handleClick}
-        aria-label={isLike ? 'Убрать лайк' : 'Поставить лайк'}
+        aria-label={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
       >
         <svg
           className={classNames(styles.likeSvg, svgClassName, {
-            [styles.likeSvgActive]: isLike,
+            [styles.likeSvgActive]: isLiked,
           })}
           style={
-            isLike
+            isLiked
               ? { fill: LIKE_ACTIVE_COLOR, stroke: LIKE_ACTIVE_COLOR }
               : { fill: 'transparent', stroke: LIKE_INACTIVE_COLOR }
           }
@@ -48,7 +48,9 @@ export default function LikeButton({
           <span className={styles.likeCount}>{likesCount}</span>
         )}
       </button>
-      {errorMsg && <span className={styles.likeError}>{errorMsg}</span>}
+      {errorMessage && (
+        <span className={styles.likeError}>{errorMessage}</span>
+      )}
     </div>
   );
 }

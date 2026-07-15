@@ -45,8 +45,8 @@ export default function Centerblock({
     [filters, uniqueTracks],
   );
 
-  const handleFilterClick = useCallback((nameFilter: FilterName) => {
-    setActiveFilter((prev) => (prev === nameFilter ? null : nameFilter));
+  const handleFilterClick = useCallback((filterName: FilterName) => {
+    setActiveFilter((prev) => (prev === filterName ? null : filterName));
   }, []);
 
   const handleSearchChange = useCallback(
@@ -58,42 +58,35 @@ export default function Centerblock({
     [],
   );
 
-  const handleAuthorSelect = useCallback((author: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      author: prev.author === author ? null : author,
-    }));
-  }, []);
-
-  const handleGenreSelect = useCallback((genre: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      genre: prev.genre === genre ? null : genre,
-    }));
-  }, []);
-
-  const handleYearSelect = useCallback((year: number) => {
-    setFilters((prev) => ({
-      ...prev,
-      year: prev.year === year ? null : year,
-    }));
-  }, []);
-
   const handleFilterItemClick = useCallback(
-    (nameFilter: FilterName, item: string | number) => {
-      switch (nameFilter) {
-        case 'author':
-          handleAuthorSelect(String(item));
-          break;
-        case 'year':
-          handleYearSelect(Number(item));
-          break;
-        case 'genre':
-          handleGenreSelect(String(item));
-          break;
-      }
+    (filterName: FilterName, item: string | number) => {
+      setFilters((prev) => {
+        switch (filterName) {
+          case 'author': {
+            const author = String(item);
+            return {
+              ...prev,
+              author: prev.author === author ? null : author,
+            };
+          }
+          case 'genre': {
+            const genre = String(item);
+            return {
+              ...prev,
+              genre: prev.genre === genre ? null : genre,
+            };
+          }
+          case 'year': {
+            const year = Number(item);
+            return {
+              ...prev,
+              year: prev.year === year ? null : year,
+            };
+          }
+        }
+      });
     },
-    [handleAuthorSelect, handleGenreSelect, handleYearSelect],
+    [],
   );
 
   return (
@@ -115,25 +108,25 @@ export default function Centerblock({
       <div className={styles.centerblockFilter}>
         <div className={styles.filterTitle}>Искать по:</div>
         <div className={styles.filterButtons}>
-          {FILTER_NAMES.map((nameFilter) => (
-            <div key={nameFilter} className={styles.filterWrapper}>
+          {FILTER_NAMES.map((filterName) => (
+            <div key={filterName} className={styles.filterWrapper}>
               <div
                 className={classNames(styles.filterButton, 'btn-text', {
                   [styles.active]: isFilterButtonActive(
-                    nameFilter,
+                    filterName,
                     activeFilter,
                     filters,
                   ),
                 })}
-                onClick={() => handleFilterClick(nameFilter)}
+                onClick={() => handleFilterClick(filterName)}
               >
-                {FILTER_LABELS[nameFilter]}
+                {FILTER_LABELS[filterName]}
               </div>
-              {activeFilter === nameFilter && (
+              {activeFilter === filterName && (
                 <div className={styles.filterDropdown}>
                   <div className={styles.filterList}>
                     {getFilterItems(
-                      nameFilter,
+                      filterName,
                       uniqueAuthors,
                       uniqueYears,
                       uniqueGenres,
@@ -142,12 +135,12 @@ export default function Centerblock({
                         key={String(item)}
                         className={classNames(styles.filterItem, {
                           [styles.filterItemActive]: isFilterItemActive(
-                            nameFilter,
+                            filterName,
                             item,
                             filters,
                           ),
                         })}
-                        onClick={() => handleFilterItemClick(nameFilter, item)}
+                        onClick={() => handleFilterItemClick(filterName, item)}
                       >
                         {item}
                       </div>
